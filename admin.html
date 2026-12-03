@@ -3,12 +3,48 @@
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#111d30;--card:#20324b;--text:#f4f7fc;--muted:#a9b8cb;--gold:#f2c56b;--line:#30445f}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#3b3426 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif}.wrap{max-width:720px;margin:auto;padding:20px 16px 50px}h1{font-size:26px;margin:6px 0}.muted{color:var(--muted)}.panel,.item{background:linear-gradient(145deg,#17263b,#111d30);border:1px solid var(--line);border-radius:20px;padding:17px;margin-top:14px}.label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#0b1628;color:var(--text);font:inherit}textarea{min-height:75px;resize:vertical}.btn{width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(135deg,#ffe09a,#eab65a);color:#182337;font-weight:850;font-size:15px;margin-top:14px}.status{margin-top:12px;color:var(--muted);white-space:pre-wrap}.tag{color:var(--gold);font-size:12px;font-weight:800}.item h3{margin:5px 0}.item p{color:var(--muted);margin:5px 0}.row{display:flex;justify-content:space-between;gap:8px;align-items:center}.check{display:flex;align-items:center;gap:9px;margin-top:12px}.check input{width:auto}.hidden{display:none}.preview{width:72px;height:72px;border-radius:17px;object-fit:cover;border:1px solid var(--line);display:none;margin-top:10px}.hint{font-size:11px;color:#8998ad;margin-top:5px}.tabs{display:flex;gap:8px;margin:16px 0}.tabs button{flex:1;padding:10px;border:1px solid var(--line);border-radius:12px;background:#142238;color:var(--muted)}.tabs button.active{background:#f2c56b;color:#1b2637;font-weight:800}.delete-btn{border:1px solid #8e4650;background:#3a1d2a;color:#ffb4bb;border-radius:10px;padding:8px 11px;font-weight:750}.offer-actions{display:flex;justify-content:flex-end;margin-top:10px}
+
+/* Editorial offer studio — violet, ink and warm gold */
+:root{--bg:#0d0718;--panel:#1a1029;--card:#241638;--text:#fff9f0;--muted:#b7a9ca;--gold:#f4c45e;--line:#573b78}
+body{background:radial-gradient(ellipse at 85% -5%,#702da555,transparent 36%),radial-gradient(ellipse at 0 55%,#47206b33,transparent 38%),var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:760px;padding:22px 16px 60px}
+h1{font-size:clamp(27px,6vw,36px);letter-spacing:-1px;background:linear-gradient(90deg,#fff3d1,#f4c45e 65%,#d99cf5);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:19px;letter-spacing:-.3px}
+.panel,.item{background:radial-gradient(circle at 100% 0,#8b45b329,transparent 45%),linear-gradient(145deg,#241638,#171027);border:1px solid #68488b;border-radius:22px;padding:18px;box-shadow:0 12px 32px #0004,inset 0 1px #ffffff0b}
+.label{color:#d5c6e5;font-size:12px;font-weight:700;letter-spacing:.2px;margin:15px 0 7px}
+input,textarea,select{background:#10091d;border:1px solid #573b78;border-radius:13px;color:var(--text);padding:13px;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{border-color:#d6a64f;box-shadow:0 0 0 3px #f4c45e1c}
+input[type=file]{padding:10px;background:#160e25}
+textarea{min-height:92px}
+.btn{background:linear-gradient(125deg,#ffe6a3,#e7ad45);color:#2c1740;border-radius:13px;box-shadow:0 5px 18px #f4c45e24;padding:14px}
+.tabs button{background:#1b112a;border-color:#654486;color:#c7b6d8;border-radius:13px;font-weight:700}
+.tabs button.active{background:linear-gradient(125deg,#ffe6a3,#e7ad45);border-color:#ffe6a3;color:#2c1740}
+.tag{color:#ffe1a0;letter-spacing:.7px}
+.muted,.hint,.status{color:#b7a9ca}
+.item{padding:14px 16px}
+.delete-btn{border-color:#8e4650;background:#3a1d2a;color:#ffb4bb;border-radius:11px}
+.preview{width:100%;max-width:100%;height:150px;object-fit:cover;border-radius:15px;border:1px solid #79539b;background:#10091d}
+.check{padding:11px 12px;border:1px solid #573b78;border-radius:12px;background:#10091d}
+.check input{accent-color:#e7ad45}
+.editor-kicker{font-size:10px;font-weight:900;letter-spacing:1.6px;color:#ffe1a0;margin-bottom:8px}
+.draft-preview{overflow:hidden;border:1px solid #79539b;border-radius:18px;background:linear-gradient(145deg,#211632,#160e25);margin:10px 0 18px;box-shadow:0 10px 28px #0004}
+.draft-preview img{display:none;width:100%;max-height:210px;object-fit:cover}
+.draft-body{padding:15px}
+.draft-brand{font-size:11px;color:#d4b77a;font-weight:800;letter-spacing:.6px}
+.draft-title{font-size:19px;font-weight:850;line-height:1.25;margin:6px 0}
+.draft-description{font-size:13px;color:#c8b9d8;white-space:pre-line}
+.draft-code{display:none;margin-top:12px;padding:12px;border:1px dashed #d4a44e;border-radius:12px;color:#ffe1a0;font-weight:850;letter-spacing:1px;background:#f4c45e10}
+.draft-expiry{font-size:11px;color:#a997ba;margin-top:12px}
+.draft-cta{display:inline-block;margin-top:13px;padding:9px 13px;border-radius:10px;background:linear-gradient(125deg,#ffe6a3,#e7ad45);color:#2c1740;font-size:11px;font-weight:900}
+@media(min-width:600px){.wrap{padding-top:30px}.panel{padding:22px}}
 </style></head><body><main class="wrap">
 <div class="muted">🍯 СЫЗРАНЬ ХАЛЯВА / УПРАВЛЕНИЕ</div><h1>Панель администратора</h1><div class="muted">Сначала добавь бренд и его логотип, затем публикуй акции бренда.</div>
 <div id="blocked" class="panel">Проверяем доступ через Telegram… Открой эту страницу из Mini App.</div>
 <div id="app" class="hidden">
 <div class="tabs"><button id="tabOffer" class="active" type="button" onclick="showTab('offer')">＋ Предложение</button><button id="tabBrand" type="button" onclick="showTab('brand')">✦ Новый бренд</button></div>
 <form id="offerForm" class="panel">
+<div class="editor-kicker">КАК БУДЕТ ВЫГЛЯДЕТЬ АКЦИЯ</div>
+<div class="draft-preview"><img id="draftImage" alt="Изображение предложения"><div class="draft-body"><div class="draft-brand" id="draftBrand">БРЕНД / МАГАЗИН</div><div class="draft-title" id="draftTitle">Название предложения</div><div class="draft-description" id="draftDescription">Здесь появится описание и условия акции</div><div class="draft-code" id="draftCode"></div><div class="draft-expiry" id="draftExpiry">Срок действия не указан</div><div class="draft-cta">ПЕРЕЙТИ К ПРЕДЛОЖЕНИЮ ↗</div></div></div>
 <div class="row"><h2 id="offerHeading">Новое предложение</h2><span id="editBadge" class="tag hidden">РЕДАКТИРОВАНИЕ</span></div>
 <label class="label" for="brand">Бренд</label><select id="brand"><option value="">Без привязки к бренду</option></select>
 <label class="label" for="type">Тип предложения</label><select id="type"><option value="deal">Акция / скидка</option><option value="promo_code">Промокод</option><option value="cashback">Кэшбэк</option></select>
@@ -40,9 +76,23 @@ async function api(method='GET',body){const r=await fetch(API,{method,headers:{'
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function readImage(file){return new Promise((resolve,reject)=>{if(!file)return resolve('');if(file.size>5*1024*1024)return reject(new Error('Файл больше 5 МБ.'));const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Не удалось прочитать файл.'));reader.readAsDataURL(file)})}
 function preview(input,img){input.addEventListener('change',()=>{const f=input.files[0];if(!f){img.style.display='none';return}img.src=URL.createObjectURL(f);img.style.display='block'})}
+function updateDraftPreview(){
+ const val=id=>document.getElementById(id)?.value||'';
+ const brand=brands.find(b=>b.id===val('brand'));
+ document.getElementById('draftBrand').textContent=brand?.name||'БРЕНД / МАГАЗИН';
+ document.getElementById('draftTitle').textContent=val('title')||'Название предложения';
+ document.getElementById('draftDescription').textContent=val('description')||'Здесь появится описание и условия акции';
+ const code=document.getElementById('draftCode');code.textContent=val('promo')?'ПРОМОКОД: '+val('promo'):'';code.style.display=val('promo')?'block':'none';
+ const date=val('expiry');document.getElementById('draftExpiry').textContent=date?'Действует до '+new Date(date+'T00:00:00').toLocaleDateString('ru-RU'):'Срок действия не указан';
+ const img=document.getElementById('draftImage');const file=document.getElementById('image').files[0];const url=val('imageUrl')||(!file?document.getElementById('imagePreview').src:'');
+ if(file){img.src=URL.createObjectURL(file);img.style.display='block'}else if(url&&/^https?:\/\//i.test(url)){img.src=url;img.style.display='block'}else{img.removeAttribute('src');img.style.display='none'}
+}
+['brand','title','description','promo','expiry','imageUrl'].forEach(id=>document.getElementById(id).addEventListener('input',updateDraftPreview));
+document.getElementById('image').addEventListener('change',updateDraftPreview);
+
 preview(document.getElementById('image'),document.getElementById('imagePreview'));preview(document.getElementById('brandLogo'),document.getElementById('logoPreview'));
 function showTab(tab){document.getElementById('offerForm').classList.toggle('hidden',tab!=='offer');document.getElementById('brandForm').classList.toggle('hidden',tab!=='brand');document.getElementById('tabOffer').classList.toggle('active',tab==='offer');document.getElementById('tabBrand').classList.toggle('active',tab==='brand')}
-function render(data){brands=data.brands||[];offersCache=data.offers||[];document.getElementById('brand').innerHTML='<option value="">Без привязки к бренду</option>'+brands.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join('');const offers=offersCache;document.getElementById('items').innerHTML=(brands.length?'<h3 class="tag">БРЕНДЫ</h3>'+brands.map(b=>'<article class="item"><div class="row">'+(b.logo_url?'<img src="'+esc(b.logo_url)+'" style="width:42px;height:42px;border-radius:12px;object-fit:cover">':'<span>✦</span>')+'<b>'+esc(b.name)+'</b><span class="muted">'+offers.filter(o=>o.brand_id===b.id).length+' акц.</span></div></article>').join(''):'Брендов пока нет.')+'<h3 class="tag" style="margin-top:20px">ПОСЛЕДНИЕ ПРЕДЛОЖЕНИЯ</h3>'+(offers.length?offers.map(o=>'<article class="item"><div class="row"><span class="tag">'+esc(o.offer_type)+'</span><span class="muted">'+(o.is_active?'Опубликовано':'Черновик')+'</span></div><h3>'+esc(o.title)+'</h3><p>'+esc(o.brands?.name||o.merchant||'Без бренда')+' · '+esc(o.discount_label||'')+'</p>'+(o.image_url?'<img src="'+esc(o.image_url)+'" style="width:100%;max-height:140px;object-fit:cover;border-radius:12px;margin-top:8px">':'')+'<div class="offer-actions" style="gap:8px"><button class="delete-btn" type="button" onclick="editOffer(\''+esc(o.id)+'\')">Редактировать</button><button class="delete-btn" type="button" onclick="deleteOffer(\''+esc(o.id)+'\')">Удалить</button></div></article>').join(''):'<p class="muted">Предложений пока нет.</p>')}
+function render(data){brands=data.brands||[];offersCache=data.offers||[];document.getElementById('brand').innerHTML='<option value="">Без привязки к бренду</option>'+brands.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join('');updateDraftPreview();const offers=offersCache;document.getElementById('items').innerHTML=(brands.length?'<h3 class="tag">БРЕНДЫ</h3>'+brands.map(b=>'<article class="item"><div class="row">'+(b.logo_url?'<img src="'+esc(b.logo_url)+'" style="width:42px;height:42px;border-radius:12px;object-fit:cover">':'<span>✦</span>')+'<b>'+esc(b.name)+'</b><span class="muted">'+offers.filter(o=>o.brand_id===b.id).length+' акц.</span></div></article>').join(''):'Брендов пока нет.')+'<h3 class="tag" style="margin-top:20px">ПОСЛЕДНИЕ ПРЕДЛОЖЕНИЯ</h3>'+(offers.length?offers.map(o=>'<article class="item"><div class="row"><span class="tag">'+esc(o.offer_type)+'</span><span class="muted">'+(o.is_active?'Опубликовано':'Черновик')+'</span></div><h3>'+esc(o.title)+'</h3><p>'+esc(o.brands?.name||o.merchant||'Без бренда')+' · '+esc(o.discount_label||'')+'</p>'+(o.image_url?'<img src="'+esc(o.image_url)+'" style="width:100%;max-height:140px;object-fit:cover;border-radius:12px;margin-top:8px">':'')+'<div class="offer-actions" style="gap:8px"><button class="delete-btn" type="button" onclick="editOffer(\''+esc(o.id)+'\')">Редактировать</button><button class="delete-btn" type="button" onclick="deleteOffer(\''+esc(o.id)+'\')">Удалить</button></div></article>').join(''):'<p class="muted">Предложений пока нет.</p>')}
 async function refresh(){render(await api())}
 
 function editOffer(id){
@@ -64,7 +114,7 @@ function editOffer(id){
  document.getElementById('image').value='';
  document.getElementById('imageUrl').value=(o.image_url&&o.image_url.includes('i.ibb.co'))?o.image_url:'';
  const img=document.getElementById('imagePreview');if(o.image_url){img.src=o.image_url;img.style.display='block'}else img.style.display='none';
- document.getElementById('formStatus').textContent='Измени нужные поля. Если новое изображение не выбрано, старое сохранится.';
+ document.getElementById('formStatus').textContent='Измени нужные поля. Если новое изображение не выбрано, старое сохранится.';updateDraftPreview();
  document.getElementById('offerForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function cancelEdit(){
@@ -74,7 +124,7 @@ function cancelEdit(){
  document.getElementById('offerSubmit').textContent='Сохранить предложение';
  document.getElementById('cancelEdit').classList.add('hidden');
  document.getElementById('imagePreview').style.display='none';
- document.getElementById('imageUrl').value='';
+ document.getElementById('imageUrl').value='';updateDraftPreview();
  document.getElementById('formStatus').textContent='';
 }
 
