@@ -9,7 +9,7 @@
 <div id="app" class="hidden">
 <div class="tabs"><button id="tabOffer" class="active" type="button" onclick="showTab('offer')">＋ Предложение</button><button id="tabBrand" type="button" onclick="showTab('brand')">✦ Новый бренд</button></div>
 <form id="offerForm" class="panel">
-<h2>Новое предложение</h2>
+<div class="row"><h2 id="offerHeading">Новое предложение</h2><span id="editBadge" class="tag hidden">РЕДАКТИРОВАНИЕ</span></div>
 <label class="label" for="brand">Бренд</label><select id="brand"><option value="">Без привязки к бренду</option></select>
 <label class="label" for="type">Тип предложения</label><select id="type"><option value="deal">Акция / скидка</option><option value="promo_code">Промокод</option><option value="cashback">Кэшбэк</option></select>
 <label class="label" for="title">Название *</label><input id="title" maxlength="120" required placeholder="Например, скидка 20% на всё">
@@ -20,7 +20,7 @@
 <label class="label" for="url">Ссылка на предложение</label><input id="url" type="url" maxlength="1000" placeholder="https://…">
 <label class="label" for="expiry">Действует до</label><input id="expiry" type="date">
 <label class="check"><input id="active" type="checkbox"> Сразу опубликовать</label>
-<button class="btn" type="submit">Сохранить предложение</button><div id="formStatus" class="status"></div>
+<div class="row" style="gap:10px"><button class="btn" id="offerSubmit" type="submit">Сохранить предложение</button><button class="delete-btn hidden" id="cancelEdit" type="button" onclick="cancelEdit()">Отмена</button></div><div id="formStatus" class="status"></div>
 </form>
 <form id="brandForm" class="panel hidden">
 <h2>Добавить бренд</h2>
@@ -35,17 +35,48 @@
 <script>
 const API='https://fqeozaamzjbmrzinrtno.supabase.co/functions/v1/admin-offers',KEY='sb_publishable_PQUEIZ8MsCtdgBmcT8NOXA_7kifTSjb';
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}const initData=tg?.initData||'';
-const blocked=document.getElementById('blocked'),app=document.getElementById('app');let brands=[];
+const blocked=document.getElementById('blocked'),app=document.getElementById('app');let brands=[],offersCache=[],editingOfferId=null;
 async function api(method='GET',body){const r=await fetch(API,{method,headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY,'x-telegram-init-data':initData},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json().catch(()=>({error:'Ошибка ответа'}));if(!r.ok)throw new Error(d.error||('Ошибка '+r.status));return d}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function readImage(file){return new Promise((resolve,reject)=>{if(!file)return resolve('');if(file.size>5*1024*1024)return reject(new Error('Файл больше 5 МБ.'));const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Не удалось прочитать файл.'));reader.readAsDataURL(file)})}
 function preview(input,img){input.addEventListener('change',()=>{const f=input.files[0];if(!f){img.style.display='none';return}img.src=URL.createObjectURL(f);img.style.display='block'})}
 preview(document.getElementById('image'),document.getElementById('imagePreview'));preview(document.getElementById('brandLogo'),document.getElementById('logoPreview'));
 function showTab(tab){document.getElementById('offerForm').classList.toggle('hidden',tab!=='offer');document.getElementById('brandForm').classList.toggle('hidden',tab!=='brand');document.getElementById('tabOffer').classList.toggle('active',tab==='offer');document.getElementById('tabBrand').classList.toggle('active',tab==='brand')}
-function render(data){brands=data.brands||[];document.getElementById('brand').innerHTML='<option value="">Без привязки к бренду</option>'+brands.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join('');const offers=data.offers||[];document.getElementById('items').innerHTML=(brands.length?'<h3 class="tag">БРЕНДЫ</h3>'+brands.map(b=>'<article class="item"><div class="row">'+(b.logo_url?'<img src="'+esc(b.logo_url)+'" style="width:42px;height:42px;border-radius:12px;object-fit:cover">':'<span>✦</span>')+'<b>'+esc(b.name)+'</b><span class="muted">'+offers.filter(o=>o.brand_id===b.id).length+' акц.</span></div></article>').join(''):'Брендов пока нет.')+'<h3 class="tag" style="margin-top:20px">ПОСЛЕДНИЕ ПРЕДЛОЖЕНИЯ</h3>'+(offers.length?offers.map(o=>'<article class="item"><div class="row"><span class="tag">'+esc(o.offer_type)+'</span><span class="muted">'+(o.is_active?'Опубликовано':'Черновик')+'</span></div><h3>'+esc(o.title)+'</h3><p>'+esc(o.brands?.name||o.merchant||'Без бренда')+' · '+esc(o.discount_label||'')+'</p>'+(o.image_url?'<img src="'+esc(o.image_url)+'" style="width:100%;max-height:140px;object-fit:cover;border-radius:12px;margin-top:8px">':'')+'<div class="offer-actions"><button class="delete-btn" type="button" onclick="deleteOffer(\''+esc(o.id)+'\')">Удалить предложение</button></div></article>').join(''):'<p class="muted">Предложений пока нет.</p>')}
+function render(data){brands=data.brands||[];offersCache=data.offers||[];document.getElementById('brand').innerHTML='<option value="">Без привязки к бренду</option>'+brands.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join('');const offers=offersCache;document.getElementById('items').innerHTML=(brands.length?'<h3 class="tag">БРЕНДЫ</h3>'+brands.map(b=>'<article class="item"><div class="row">'+(b.logo_url?'<img src="'+esc(b.logo_url)+'" style="width:42px;height:42px;border-radius:12px;object-fit:cover">':'<span>✦</span>')+'<b>'+esc(b.name)+'</b><span class="muted">'+offers.filter(o=>o.brand_id===b.id).length+' акц.</span></div></article>').join(''):'Брендов пока нет.')+'<h3 class="tag" style="margin-top:20px">ПОСЛЕДНИЕ ПРЕДЛОЖЕНИЯ</h3>'+(offers.length?offers.map(o=>'<article class="item"><div class="row"><span class="tag">'+esc(o.offer_type)+'</span><span class="muted">'+(o.is_active?'Опубликовано':'Черновик')+'</span></div><h3>'+esc(o.title)+'</h3><p>'+esc(o.brands?.name||o.merchant||'Без бренда')+' · '+esc(o.discount_label||'')+'</p>'+(o.image_url?'<img src="'+esc(o.image_url)+'" style="width:100%;max-height:140px;object-fit:cover;border-radius:12px;margin-top:8px">':'')+'<div class="offer-actions" style="gap:8px"><button class="delete-btn" type="button" onclick="editOffer(\''+esc(o.id)+'\')">Редактировать</button><button class="delete-btn" type="button" onclick="deleteOffer(\''+esc(o.id)+'\')">Удалить</button></div></article>').join(''):'<p class="muted">Предложений пока нет.</p>')}
 async function refresh(){render(await api())}
+
+function editOffer(id){
+ const o=offersCache.find(x=>x.id===id);if(!o){alert('Предложение не найдено.');return}
+ editingOfferId=id;showTab('offer');
+ document.getElementById('offerHeading').textContent='Редактировать предложение';
+ document.getElementById('editBadge').classList.remove('hidden');
+ document.getElementById('offerSubmit').textContent='Сохранить изменения';
+ document.getElementById('cancelEdit').classList.remove('hidden');
+ document.getElementById('brand').value=o.brand_id||'';
+ document.getElementById('type').value=o.offer_type||'deal';
+ document.getElementById('title').value=o.title||'';
+ document.getElementById('discount').value=o.discount_label||'';
+ document.getElementById('description').value=o.description||'';
+ document.getElementById('promo').value=o.promo_code||'';
+ document.getElementById('url').value=o.offer_url||'';
+ document.getElementById('expiry').value=o.expires_at?new Date(o.expires_at).toISOString().slice(0,10):'';
+ document.getElementById('active').checked=!!o.is_active;
+ document.getElementById('image').value='';
+ const img=document.getElementById('imagePreview');if(o.image_url){img.src=o.image_url;img.style.display='block'}else img.style.display='none';
+ document.getElementById('formStatus').textContent='Измени нужные поля. Если новое изображение не выбрано, старое сохранится.';
+ document.getElementById('offerForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function cancelEdit(){
+ editingOfferId=null;document.getElementById('offerForm').reset();
+ document.getElementById('offerHeading').textContent='Новое предложение';
+ document.getElementById('editBadge').classList.add('hidden');
+ document.getElementById('offerSubmit').textContent='Сохранить предложение';
+ document.getElementById('cancelEdit').classList.add('hidden');
+ document.getElementById('imagePreview').style.display='none';
+ document.getElementById('formStatus').textContent='';
+}
+
 async function deleteOffer(id){const yes=confirm('Удалить это предложение без возможности восстановления?');if(!yes)return;try{await api('POST',{action:'delete_offer',id});await refresh();alert('Предложение удалено.')}catch(e){alert('Не удалось удалить: '+e.message)}}
 (async()=>{try{if(!initData)throw new Error('Открой панель через Telegram Mini App, а не в обычном браузере.');await refresh();blocked.classList.add('hidden');app.classList.remove('hidden')}catch(e){blocked.textContent=e.message}})();
 document.getElementById('brandForm').addEventListener('submit',async e=>{e.preventDefault();const s=document.getElementById('brandStatus');s.textContent='Создаём бренд…';try{const logo=await readImage(document.getElementById('brandLogo').files[0]);await api('POST',{action:'brand',name:document.getElementById('brandName').value,description:document.getElementById('brandDescription').value,logo_data:logo,is_active:document.getElementById('brandActive').checked});e.target.reset();document.getElementById('logoPreview').style.display='none';s.textContent='Бренд создан!';await refresh()}catch(err){s.textContent='Ошибка: '+err.message}});
-document.getElementById('offerForm').addEventListener('submit',async e=>{e.preventDefault();const s=document.getElementById('formStatus');s.textContent='Сохраняем предложение…';try{const image=await readImage(document.getElementById('image').files[0]),date=document.getElementById('expiry').value;await api('POST',{brand_id:document.getElementById('brand').value||null,offer_type:document.getElementById('type').value,title:document.getElementById('title').value,merchant:brands.find(b=>b.id===document.getElementById('brand').value)?.name||'',discount_label:document.getElementById('discount').value,description:document.getElementById('description').value,promo_code:document.getElementById('promo').value,offer_url:document.getElementById('url').value,image_data:image,expires_at:date?new Date(date+'T23:59:59').toISOString():null,is_active:document.getElementById('active').checked});e.target.reset();document.getElementById('imagePreview').style.display='none';s.textContent='Предложение сохранено!';await refresh()}catch(err){s.textContent='Не удалось сохранить: '+err.message}});
-</script></body></html>
+document.getElementById('offerForm').addEventListener('submit',async e=>{e.preventDefault();const s=document.getElementById('formStatus');s.textContent=editingOfferId?'Сохраняем изменения…':'Сохраняем предложение…';try{const image=await readImage(document.getElementById('image').files[0]),date=document.getElementById('expiry').value,payload={brand_id:document.getElementById('brand').value||null,offer_type:document.getElementById('type').value,title:document.getElementById('title').value,merchant:brands.find(b=>b.id===document.getElementById('brand').value)?.name||'',discount_label:document.getElementById('discount').value,description:document.getElementById('description').value,promo_code:document.getElementById('promo').value,offer_url:document.getElementById('url').value,image_data:image,expires_at:date?new Date(date+'T23:59:59').toISOString():null,is_active:document.getElementById('active').checked};if(editingOfferId){payload.action='update_offer';payload.id=editingOfferId;await api('POST',payload);cancelEdit();s.textContent='Изменения сохранены!'}else{await api('POST',payload);e.target.reset();document.getElementById('imagePreview').style.display='none';s.textContent='Предложение сохранено!'}await refresh()}catch(err){s.textContent='Не удалось сохранить: '+err.message}});</script></body></html>
