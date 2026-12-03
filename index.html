@@ -40,11 +40,36 @@ body{background:radial-gradient(ellipse at 12% -8%,#54258a66,transparent 35%),ra
 .page-title{background:linear-gradient(90deg,#fff5d9,#e7b650 70%,#d99cf5);-webkit-background-clip:text;background-clip:text;color:transparent}.page-desc{color:var(--muted)}.back{color:var(--gold2)}
 .nav{background:#10091fee;border-top-color:#68488b88;box-shadow:0 -8px 28px #0005}.nav button{color:#9583aa}.nav button.active{color:var(--gold2)}.nav button.active span{filter:drop-shadow(0 0 8px #f4c45e99)}
 .detail-hero{border-color:#68488b;background:radial-gradient(circle at 100% 0,#8b45b329,transparent 45%),linear-gradient(145deg,#25183a,#171027);box-shadow:0 12px 32px #0004}.detail-hero p{color:#c8b9d8}.detail-code{border-color:#d4a44e;background:#f4c45e12;color:var(--gold2)}.subtle-link{border-color:#79539b;color:var(--gold2);background:#a855f718}
+body.theme-christmas{--bg:#071b19;--surface:#102b27;--surface2:#173a32;--line:#28594b;--text:#f4fff8;--muted:#a9c8b9;--gold:#e8c879;--gold2:#fff0bd;background:radial-gradient(ellipse at 12% -8%,#1d765966,transparent 36%),var(--bg)}
+body.theme-christmas .logo{background:linear-gradient(145deg,#fff0bd,#d7a94e);color:#164432}
+body.theme-christmas .hero{background:linear-gradient(130deg,#176448,#103b32 50%,#102b27);border-color:#d7b86b88}
+body.theme-christmas .hero:after{content:"🎄";opacity:.23}
+body.theme-christmas .tile,body.theme-christmas .brand-card{border-color:#326b58;background:linear-gradient(145deg,#174538,#102b27)}
+body.theme-christmas .tile .ico,body.theme-christmas .brand-logo{background:#e8c87922;border:1px solid #d7a94e66;color:#fff0bd}
+body.theme-christmas .searchbox{background:#153b31;border-color:#397761}
+body.theme-christmas .filter{border-color:#326b58;background:#10332b;color:#b8d5c7}
+body.theme-christmas .filter.active{background:linear-gradient(110deg,#fff0bd,#d7a94e);color:#174333}
+body.theme-christmas .offer{background:linear-gradient(145deg,#153b31,#0d2924);border-color:#326b58}
+body.theme-christmas .tag{color:#ffe8a8}
+body.theme-christmas .action,body.theme-christmas .detail-code button{background:linear-gradient(125deg,#fff0bd,#d7a94e);color:#174333}
+body.theme-christmas .nav{background:#09221fee;border-top-color:#39776188}
+body.theme-christmas .nav button.active{color:#fff0bd}
+body.theme-christmas .detail-hero{border-color:#326b58;background:linear-gradient(145deg,#174538,#102b27)}
+.theme-picker{position:fixed;inset:0;z-index:30;background:#030b09b8;backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;padding:16px}
+.theme-picker.open{display:flex}.theme-panel{width:min(520px,100%);padding:20px;border:1px solid var(--line);border-radius:24px;background:var(--surface)}
+.theme-panel h2{margin:0 0 5px;font-size:20px}.theme-panel p{margin:0 0 15px;color:var(--muted);font-size:13px}
+.theme-choice{width:100%;display:flex;align-items:center;gap:12px;padding:13px;margin-top:9px;border:1px solid var(--line);border-radius:16px;background:var(--surface2);color:var(--text);text-align:left}
+.theme-swatch{width:44px;height:44px;flex:0 0 44px;border-radius:13px;display:grid;place-items:center;font-size:22px}
+.theme-choice b,.theme-choice small{display:block}.theme-choice small{color:var(--muted);font-size:11px;margin-top:2px}.theme-check{margin-left:auto;color:var(--gold);font-size:18px}
+.theme-close{width:100%;margin-top:13px;padding:11px;border:1px solid var(--line);border-radius:13px;background:transparent;color:var(--muted)}
+#snowfall{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden;display:none}body.theme-christmas #snowfall{display:block}
+.snowflake{position:absolute;top:-12vh;left:var(--left);color:#fff;font-size:var(--size);opacity:var(--opacity);text-shadow:0 0 8px #fff9;animation:snow-fall var(--duration) linear var(--delay) infinite}
+@keyframes snow-fall{0%{transform:translate3d(0,-10vh,0) rotate(0)}50%{transform:translate3d(var(--drift),50vh,0) rotate(180deg)}100%{transform:translate3d(0,110vh,0) rotate(360deg)}}
 </style>
 </head>
 <body>
 <main class="app">
-<header><div class="logo">♨</div><div><div class="brand">СЫЗРАНЬ ХАЛЯВА</div><div class="subbrand">Город выгодных возможностей</div></div><div class="head-actions"><button class="iconbtn" onclick="page('notifications')" aria-label="Уведомления">♧</button></div></header>
+<header><div class="logo">♨</div><div><div class="brand">СЫЗРАНЬ ХАЛЯВА</div><div class="subbrand">Город выгодных возможностей</div></div><div class="head-actions"><button class="iconbtn" onclick="openThemePicker()" aria-label="Выбрать оформление">🎨</button><button class="iconbtn" onclick="page('notifications')" aria-label="Уведомления">♧</button></div></header>
 <section id="home" class="page active">
 <div class="hero"><div class="eyebrow">ТВОЙ ГОРОД · ТВОЯ ВЫГОДА</div><h1>Покупай умнее.<br>Трать меньше.</h1><p>Собрали лучшие скидки, промокоды и бонусы Сызрани в одном месте.</p><div class="hero-bottom"><span class="pill">✦ Только полезные предложения</span><span class="pill">📍 Сызрань</span></div></div>
 <div class="adminlink"><a href="./admin.html">⚙ Панель администратора</a></div>
@@ -71,6 +96,12 @@ body{background:radial-gradient(ellipse at 12% -8%,#54258a66,transparent 35%),ra
 <section id="offer-detail" class="page"><button class="back" onclick="page('home')">← Назад</button><div id="offerDetail"></div></section>
 <section id="notifications" class="page"><button class="back" onclick="page('home')">← На главную</button><h1 class="page-title">Уведомления</h1><p class="page-desc">Важные новости и новые выгодные предложения.</p><div class="empty"><div class="emptyico">🔔</div><b>Пока тихо</b>Когда появятся уведомления, они будут здесь.</div></section>
 </main>
+<div id="snowfall" aria-hidden="true"></div>
+<div class="theme-picker" id="themePicker" onclick="if(event.target===this)closeThemePicker()"><div class="theme-panel" role="dialog" aria-modal="true">
+<h2>Выбери оформление</h2><p>Меняй атмосферу приложения в любой момент.</p>
+<button class="theme-choice" onclick="setTheme('classic')"><span class="theme-swatch">✦</span><span><b>Классическое</b><small>Фиолетовый и золотой стиль</small></span><span class="theme-check" id="check-classic"></span></button>
+<button class="theme-choice" onclick="setTheme('christmas')"><span class="theme-swatch">🎄</span><span><b>Новогоднее</b><small>Зимняя палитра и падающий снег</small></span><span class="theme-check" id="check-christmas"></span></button>
+<button class="theme-close" onclick="closeThemePicker()">Закрыть</button></div></div>
 <div class="nav"><div class="navin">
 <button class="active" data-id="home" onclick="page('home')"><span>⌂</span>Главная</button>
 <button data-id="brands" onclick="page('brands')"><span>✦</span>Бренды</button><button data-id="deals" onclick="page('deals')"><span>％</span>Акции</button>
@@ -80,6 +111,12 @@ body{background:radial-gradient(ellipse at 12% -8%,#54258a66,transparent 35%),ra
 <script>
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#0d0718');tg.setBackgroundColor('#0d0718')}catch(e){}}
+const THEME_KEY='syzran_halava_theme';
+function currentTheme(){try{return localStorage.getItem(THEME_KEY)==='christmas'?'christmas':'classic'}catch(e){return 'classic'}}
+function setTheme(theme){const chosen=theme==='christmas'?'christmas':'classic';document.body.classList.toggle('theme-christmas',chosen==='christmas');try{localStorage.setItem(THEME_KEY,chosen)}catch(e){}document.getElementById('check-classic').textContent=chosen==='classic'?'✓':'';document.getElementById('check-christmas').textContent=chosen==='christmas'?'✓':'';if(tg){try{tg.setHeaderColor(chosen==='christmas'?'#071b19':'#0d0718');tg.setBackgroundColor(chosen==='christmas'?'#071b19':'#0d0718')}catch(e){}}closeThemePicker()}
+function openThemePicker(){document.getElementById('themePicker').classList.add('open')}
+function closeThemePicker(){document.getElementById('themePicker').classList.remove('open')}
+function createSnow(){const layer=document.getElementById('snowfall');if(!layer||layer.childElementCount)return;for(let i=0;i<34;i++){const f=document.createElement('span');f.className='snowflake';f.textContent=i%5===0?'❄':'•';f.style.setProperty('--left',(Math.random()*100)+'%');f.style.setProperty('--size',(8+Math.random()*13)+'px');f.style.setProperty('--opacity',(0.35+Math.random()*0.55).toFixed(2));f.style.setProperty('--duration',(9+Math.random()*13)+'s');f.style.setProperty('--delay',(-Math.random()*20)+'s');f.style.setProperty('--drift',(Math.random()*90-45)+'px');layer.appendChild(f)}}
 const SUPABASE_URL='https://fqeozaamzjbmrzinrtno.supabase.co';
 const SUPABASE_KEY='sb_publishable_PQUEIZ8MsCtdgBmcT8NOXA_7kifTSjb';
 let offers=[],brands=[],activeFilter='all';
@@ -99,6 +136,7 @@ function setFilter(filter,button){activeFilter=filter;document.querySelectorAll(
 function renderFavorites(){const ids=saved();showList('favoritesList',offers.filter(o=>ids.includes(o.id)),'<b>Здесь пока пусто</b>Нажми на сердечко в карточке, чтобы сохранить предложение.')}
 function renderAll(){const list=filtered();showList('homeOffers',list.slice(0,6),'<b>Пока предложений нет</b>Новые акции скоро появятся. Загляни чуть позже.');document.getElementById('offerCount').textContent=offers.length?offers.length+' предложений':'Пока пусто';showList('dealsList',offers.filter(o=>o.offer_type==='deal'),'<b>Акций пока нет</b>Загляни позже — новые предложения появятся здесь.');showList('promoList',offers.filter(o=>o.offer_type==='promo_code'),'<b>Промокодов пока нет</b>Здесь будут актуальные купоны.');showList('cashbackList',offers.filter(o=>o.offer_type==='cashback'),'<b>Предложения появятся здесь</b>Условия кэшбэка будут указаны в карточках.');renderFavorites()}
 async function loadOffers(){const status=document.getElementById('loadStatus');try{const headers={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY};const [or,br]=await Promise.all([fetch(SUPABASE_URL+'/rest/v1/offers?select=id,title,description,merchant,offer_type,discount_label,promo_code,offer_url,image_url,brand_id,brands(id,name,logo_url),expires_at,created_at&is_active=eq.true&order=created_at.desc',{headers}),fetch(SUPABASE_URL+'/rest/v1/brands?select=id,name,slug,logo_url,description&is_active=eq.true&order=sort_order.asc,name.asc',{headers})]);if(!or.ok||!br.ok)throw new Error('HTTP '+(!or.ok?or.status:br.status));offers=await or.json();brands=await br.json();renderAll();renderBrands();status.textContent=offers.length?'Обновлено только что':'Публикации появятся здесь после добавления администратором.'}catch(e){status.textContent='Не удалось загрузить предложения. Проверь подключение к интернету.';showList('homeOffers',[],'<b>Не получилось загрузить предложения</b>Попробуй открыть приложение ещё раз.');console.error('Supabase load error',e)}}
+createSnow();setTheme(currentTheme());
 loadOffers();
 </script>
 </body></html>
