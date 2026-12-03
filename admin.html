@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1220"><title>Админ-панель — Сызрань Халява</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111d30;--card:#20324b;--text:#f4f7fc;--muted:#a9b8cb;--gold:#f2c56b;--line:#30445f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif}.wrap{max-width:680px;margin:auto;padding:20px 16px 50px}h1{font-size:24px;margin:6px 0}.muted{color:var(--muted)}.panel,.item{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}.label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#0b1628;color:var(--text);font:inherit}textarea{min-height:80px;resize:vertical}.btn{width:100%;padding:13px;border:0;border-radius:12px;background:var(--gold);color:#182337;font-weight:800;font-size:15px;margin-top:14px}.status{margin-top:12px;color:var(--muted);white-space:pre-wrap}.tag{color:var(--gold);font-size:12px;font-weight:700}.item h3{margin:5px 0}.item p{color:var(--muted);margin:5px 0}.row{display:flex;justify-content:space-between;gap:8px;align-items:center}.check{display:flex;align-items:center;gap:9px;margin-top:12px}.check input{width:auto}.hidden{display:none}
+</style></head><body><main class="wrap">
+<div class="muted">🍯 СЫЗРАНЬ ХАЛЯВА / УПРАВЛЕНИЕ</div><h1>Админ-панель</h1><div class="muted">Добавляй предложения — они появятся в приложении после публикации.</div>
+<div id="blocked" class="panel">Проверяем доступ через Telegram… Открой эту страницу из Mini App.</div>
+<div id="app" class="hidden">
+<form id="offerForm" class="panel">
+<h2>Новое предложение</h2>
+<label class="label" for="type">Раздел</label><select id="type"><option value="deal">Акция / скидка</option><option value="promo_code">Промокод</option><option value="cashback">Кэшбэк</option></select>
+<label class="label" for="title">Название *</label><input id="title" maxlength="120" required placeholder="Например, скидка 20% на пиццу">
+<label class="label" for="merchant">Магазин / заведение</label><input id="merchant" maxlength="120" placeholder="Название компании">
+<label class="label" for="discount">Размер выгоды</label><input id="discount" maxlength="80" placeholder="Например, −20% или 500 ₽">
+<label class="label" for="description">Описание и условия</label><textarea id="description" maxlength="2000" placeholder="Условия акции, ограничения, адрес…"></textarea>
+<label class="label" for="promo">Промокод</label><input id="promo" maxlength="100" placeholder="HALAVA20">
+<label class="label" for="url">Ссылка на предложение</label><input id="url" type="url" maxlength="1000" placeholder="https://…">
+<label class="label" for="expiry">Действует до (необязательно)</label><input id="expiry" type="date">
+<label class="check"><input id="active" type="checkbox"> Сразу опубликовать</label>
+<button class="btn" type="submit">Сохранить предложение</button><div id="formStatus" class="status"></div>
+</form>
+<section><h2>Последние предложения</h2><div id="items" class="muted">Загружаем…</div></section>
+</div></main>
+<script>
+const URL='https://fqeozaamzjbmrzinrtno.supabase.co/functions/v1/admin-offers';
+const KEY='sb_publishable_PQUEIZ8MsCtdgBmcT8NOXA_7kifTSjb';
+const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();}
+const initData=tg?.initData||'';
+const blocked=document.getElementById('blocked'), app=document.getElementById('app');
+async function api(method='GET',body){const r=await fetch(URL,{method,headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY,'x-telegram-init-data':initData},...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({error:'Ошибка ответа сервера'}));if(!r.ok)throw new Error(data.error||('Ошибка '+r.status));return data}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function refresh(){const data=await api();document.getElementById('items').innerHTML=data.length?data.map(o=>'<article class="item"><div class="row"><span class="tag">'+({deal:'АКЦИЯ',promo_code:'ПРОМОКОД',cashback:'КЭШБЭК'}[o.offer_type]||'')+'</span><span class="muted">'+(o.is_active?'Опубликовано':'Черновик')+'</span></div><h3>'+esc(o.title)+'</h3><p>'+esc(o.merchant||'')+' '+esc(o.discount_label||'')+'</p></article>').join(''):'Пока предложений нет.'}
+(async()=>{try{if(!initData)throw new Error('Открой панель через Telegram Mini App, а не в обычном браузере.');await refresh();blocked.classList.add('hidden');app.classList.remove('hidden')}catch(e){blocked.textContent=e.message}})();
+document.getElementById('offerForm').addEventListener('submit',async e=>{e.preventDefault();const s=document.getElementById('formStatus');s.textContent='Сохраняем…';const date=document.getElementById('expiry').value;try{await api('POST',{offer_type:document.getElementById('type').value,title:document.getElementById('title').value,merchant:document.getElementById('merchant').value,discount_label:document.getElementById('discount').value,description:document.getElementById('description').value,promo_code:document.getElementById('promo').value,offer_url:document.getElementById('url').value,expires_at:date?new Date(date+'T23:59:59').toISOString():null,is_active:document.getElementById('active').checked});e.target.reset();s.textContent='Сохранено!';await refresh()}catch(err){s.textContent='Не удалось сохранить: '+err.message}});
+</script></body></html>
