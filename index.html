@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101522">
+<meta name="theme-color" content="#0d0718">
 <title>Сызрань Халява — выгода рядом</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -22,6 +22,24 @@ header{display:flex;align-items:center;gap:12px;padding:8px 2px 20px}.logo{width
 .nav{position:fixed;z-index:10;bottom:0;left:0;right:0;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#111827ed;backdrop-filter:blur(18px);border-top:1px solid #ffffff12}.navin{width:min(760px,100%);margin:auto;display:grid;grid-template-columns:repeat(5,1fr)}.nav button{background:none;border:0;color:#8290a5;font-size:10px;padding:3px 0}.nav button span{display:block;font-size:20px;margin-bottom:1px}.nav button.active{color:var(--gold)}.nav button.active span{filter:drop-shadow(0 0 7px #f4c76b55)}
 .brand-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.brand-card{display:flex;align-items:center;gap:11px;text-align:left;padding:12px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#222f45,#192336);color:var(--text);min-width:0}.brand-logo{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;overflow:hidden;border-radius:14px;background:#f4c76b18;color:var(--gold);font-size:22px;font-weight:850}.brand-logo img{width:100%;height:100%;object-fit:cover}.brand-card b{display:block;font-size:13px}.brand-card small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.offer-image{width:100%;max-height:190px;object-fit:cover;border-radius:14px;margin:0 0 12px}.detail-hero{padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#222f45,#192336);margin-bottom:14px}.detail-hero img{width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin-bottom:12px}.detail-hero h2{margin:5px 0}.detail-hero p{color:#bdc7d7;white-space:pre-line}.detail-code{padding:13px;border:1px dashed #b78a43;border-radius:13px;background:#f4c76b0c;color:var(--gold);display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0}.detail-code button{border:0;border-radius:9px;padding:8px 11px;background:var(--gold);color:#30230e;font-weight:800}.subtle-link{border:1px solid var(--line);border-radius:10px;padding:8px 11px;color:var(--gold);background:#ffffff08}
 @media(min-width:600px){.brand-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.app{padding-top:24px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{min-height:145px}.hero{padding:32px}.offer-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Violet + gold neon visual refresh */
+:root{color-scheme:dark;--bg:#0d0718;--surface:#171027;--surface2:#211638;--line:#49316a;--text:#fff9f0;--muted:#b7a9ca;--gold:#f4c45e;--gold2:#ffe6a3;--violet:#a855f7;--pink:#d946ef}
+body{background:radial-gradient(ellipse at 12% -8%,#54258a66,transparent 35%),radial-gradient(ellipse at 100% 35%,#7c2dba26,transparent 33%),var(--bg)}
+.logo{background:linear-gradient(145deg,#ffe6a3,#d89a32);color:#28143f;box-shadow:0 0 0 3px #a855f733,0 0 28px #a855f766}
+.brand{background:linear-gradient(90deg,#fff3ce,#f3c45f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.iconbtn{border-color:#704b9b;background:linear-gradient(145deg,#28183d,#160e25);color:var(--gold2)}
+.hero{background:radial-gradient(circle at 88% 18%,#a855f766,transparent 30%),linear-gradient(130deg,#4c1d75,#26143f 48%,#171027);border-color:#b77af080;box-shadow:0 16px 45px #0007,0 0 32px #9333ea25,inset 0 1px #ffffff20}.hero:after{filter:drop-shadow(0 0 16px #f4c45e88)}.eyebrow{color:var(--gold2)}.hero p{color:#e8d9f6}.pill{border-color:#f4c45e55;background:#120a2390;color:#ffe9b6}
+.adminlink a{color:var(--gold2);border-color:#b9853f77;background:linear-gradient(120deg,#f4c45e12,#a855f714)}
+.tile,.brand-card{border-color:#573b78;background:radial-gradient(circle at 100% 0,#8b45b329,transparent 55%),linear-gradient(145deg,#25183a,#171027);box-shadow:0 8px 24px #0003,inset 0 1px #ffffff0b}.tile .ico,.brand-logo{background:linear-gradient(145deg,#f4c45e2c,#a855f72b);border:1px solid #d5a24a55;color:var(--gold2);box-shadow:0 0 18px #a855f72b}
+.searchbox{background:linear-gradient(120deg,#211532,#160e25);border-color:#64458a;box-shadow:inset 0 1px #ffffff0a,0 7px 20px #0002}.searchbox span{color:var(--gold)}.searchbox input::placeholder{color:#9583aa}
+.filter{border-color:#553b73;background:#1a1129;color:#c3b2d5}.filter.active{background:linear-gradient(110deg,#ffe19a,#e7ae45);border-color:#ffe19a;color:#2d1742;box-shadow:0 0 18px #f4c45e40}
+.offer{background:radial-gradient(circle at 100% 0,#8b45b31c,transparent 45%),linear-gradient(145deg,#211632,#160e25);border-color:#553b73;box-shadow:0 9px 28px #0004,inset 0 1px #ffffff0a}.tag{color:var(--gold2)}.merchant{color:#d4c3e6}.offer p{color:#c3b4d2}.favorite{background:#a855f718;color:var(--gold2);border-color:#704b91}.offer-foot{border-top-color:#ffffff12}.offer-foot small{color:#a997ba}
+.action,.detail-code button{background:linear-gradient(125deg,#ffe6a3,#e7ad45);color:#2c1740;box-shadow:0 4px 16px #f4c45e24}
+.empty{border-color:#69488a;background:linear-gradient(145deg,#211632aa,#160e25aa);color:var(--muted)}.empty b{color:var(--text)}.status{color:var(--muted)}
+.page-title{background:linear-gradient(90deg,#fff5d9,#e7b650 70%,#d99cf5);-webkit-background-clip:text;background-clip:text;color:transparent}.page-desc{color:var(--muted)}.back{color:var(--gold2)}
+.nav{background:#10091fee;border-top-color:#68488b88;box-shadow:0 -8px 28px #0005}.nav button{color:#9583aa}.nav button.active{color:var(--gold2)}.nav button.active span{filter:drop-shadow(0 0 8px #f4c45e99)}
+.detail-hero{border-color:#68488b;background:radial-gradient(circle at 100% 0,#8b45b329,transparent 45%),linear-gradient(145deg,#25183a,#171027);box-shadow:0 12px 32px #0004}.detail-hero p{color:#c8b9d8}.detail-code{border-color:#d4a44e;background:#f4c45e12;color:var(--gold2)}.subtle-link{border-color:#79539b;color:var(--gold2);background:#a855f718}
 </style>
 </head>
 <body>
@@ -61,7 +79,7 @@ header{display:flex;align-items:center;gap:12px;padding:8px 2px 20px}.logo{width
 </div></div>
 <script>
 const tg=window.Telegram?.WebApp;
-if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#101522');tg.setBackgroundColor('#101522')}catch(e){}}
+if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#0d0718');tg.setBackgroundColor('#0d0718')}catch(e){}}
 const SUPABASE_URL='https://fqeozaamzjbmrzinrtno.supabase.co';
 const SUPABASE_KEY='sb_publishable_PQUEIZ8MsCtdgBmcT8NOXA_7kifTSjb';
 let offers=[],brands=[],activeFilter='all';
