@@ -72,19 +72,20 @@ input,textarea,select{background:#120b20;border-color:#654587;border-radius:13px
 <div class="row" style="gap:10px"><button class="btn" id="offerSubmit" type="submit">Сохранить предложение</button><button class="delete-btn hidden" id="cancelEdit" type="button" onclick="cancelEdit()">Отмена</button></div><div id="formStatus" class="status"></div>
 </form>
 <form id="brandForm" class="panel hidden">
-<h2>Добавить бренд</h2>
+<div class="row"><h2 id="brandHeading">Добавить бренд</h2><span id="brandEditBadge" class="tag hidden">РЕДАКТИРОВАНИЕ</span></div>
 <label class="label" for="brandName">Название бренда *</label><input id="brandName" maxlength="100" required placeholder="Например, Пятёрочка">
 <label class="label" for="brandLogo">Логотип бренда</label><input id="brandLogo" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><img id="logoPreview" class="preview" alt="Предпросмотр логотипа"><div class="hint">Квадратное изображение будет смотреться лучше. До 5 МБ.</div>
 <label class="label" for="brandDescription">Короткое описание</label><textarea id="brandDescription" maxlength="500" placeholder="Супермаркеты, доставка и товары для дома"></textarea>
 <label class="check"><input id="brandActive" type="checkbox" checked> Показывать в каталоге</label>
-<button class="btn" type="submit">Создать бренд</button><div id="brandStatus" class="status"></div>
+<label class="check" id="clearLogoWrap" style="display:none"><input id="clearBrandLogo" type="checkbox"> Удалить текущий логотип</label>
+<div class="row" style="gap:10px"><button class="btn" id="brandSubmit" type="submit">Создать бренд</button><button class="delete-btn hidden" id="cancelBrandEdit" type="button" onclick="cancelBrandEdit()">Отмена</button></div><div id="brandStatus" class="status"></div>
 </form>
 <section><h2>Бренды и предложения</h2><div id="items" class="muted">Загружаем…</div></section>
 </div></main>
 <script>
 const API='https://fqeozaamzjbmrzinrtno.supabase.co/functions/v1/admin-offers',KEY='sb_publishable_PQUEIZ8MsCtdgBmcT8NOXA_7kifTSjb';
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}const initData=tg?.initData||'';
-const blocked=document.getElementById('blocked'),app=document.getElementById('app');let brands=[],offersCache=[],editingOfferId=null;
+const blocked=document.getElementById('blocked'),app=document.getElementById('app');let brands=[],offersCache=[],editingOfferId=null,editingBrandId=null;
 async function api(method='GET',body){const r=await fetch(API,{method,headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY,'x-telegram-init-data':initData},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json().catch(()=>({error:'Ошибка ответа'}));if(!r.ok)throw new Error(d.error||('Ошибка '+r.status));return d}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function readImage(file){return new Promise((resolve,reject)=>{if(!file)return resolve('');if(file.size>5*1024*1024)return reject(new Error('Файл больше 5 МБ.'));const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Не удалось прочитать файл.'));reader.readAsDataURL(file)})}
@@ -108,7 +109,7 @@ function updateOfferPreview(){const box=document.getElementById('offerLivePrevie
 ['brand','title','description','promo','imageUrl','image'].forEach(id=>{const el=document.getElementById(id);el?.addEventListener('input',updateOfferPreview);el?.addEventListener('change',updateOfferPreview)});
 
 function showTab(tab){document.getElementById('offerForm').classList.toggle('hidden',tab!=='offer');document.getElementById('brandForm').classList.toggle('hidden',tab!=='brand');document.getElementById('tabOffer').classList.toggle('active',tab==='offer');document.getElementById('tabBrand').classList.toggle('active',tab==='brand')}
-function render(data){brands=data.brands||[];offersCache=data.offers||[];document.getElementById('brand').innerHTML='<option value="">Без привязки к бренду</option>'+brands.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join('');updateDraftPreview();const offers=offersCache;document.getElementById('items').innerHTML=(brands.length?'<h3 class="tag">БРЕНДЫ</h3>'+brands.map(b=>'<article class="item"><div class="row">'+(b.logo_url?'<img src="'+esc(b.logo_url)+'" style="width:42px;height:42px;border-radius:12px;object-fit:cover">':'<span>✦</span>')+'<b>'+esc(b.name)+'</b><span class="muted">'+offers.filter(o=>o.brand_id===b.id).length+' акц.</span></div></article>').join(''):'Брендов пока нет.')+'<h3 class="tag" style="margin-top:20px">ПОСЛЕДНИЕ ПРЕДЛОЖЕНИЯ</h3>'+(offers.length?offers.map(o=>'<article class="item"><div class="row"><span class="tag">'+esc(o.offer_type)+'</span><span class="muted">'+(o.is_active?'Опубликовано':'Черновик')+'</span></div><h3>'+esc(o.title)+'</h3><p>'+esc(o.brands?.name||o.merchant||'Без бренда')+' · '+esc(o.discount_label||'')+'</p>'+(o.image_url?'<img src="'+esc(o.image_url)+'" style="width:100%;max-height:140px;object-fit:cover;border-radius:12px;margin-top:8px">':'')+'<div class="offer-actions" style="gap:8px"><button class="delete-btn" type="button" onclick="editOffer(\''+esc(o.id)+'\')">Редактировать</button><button class="delete-btn" type="button" onclick="deleteOffer(\''+esc(o.id)+'\')">Удалить</button></div></article>').join(''):'<p class="muted">Предложений пока нет.</p>')}
+function render(data){brands=data.brands||[];offersCache=data.offers||[];document.getElementById('brand').innerHTML='<option value="">Без привязки к бренду</option>'+brands.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join('');updateDraftPreview();const offers=offersCache;document.getElementById('items').innerHTML=(brands.length?'<h3 class="tag">БРЕНДЫ</h3>'+brands.map(b=>'<article class="item"><div class="row">'+(b.logo_url?'<img src="'+esc(b.logo_url)+'" style="width:42px;height:42px;border-radius:12px;object-fit:cover">':'<span>✦</span>')+'<b style="flex:1">'+esc(b.name)+'</b><span class="muted">'+offers.filter(o=>o.brand_id===b.id).length+' акц.</span></div><div class="offer-actions" style="gap:8px"><button class="delete-btn" type="button" onclick="editBrand(\''+esc(b.id)+'\')">Редактировать</button><button class="delete-btn" type="button" onclick="deleteBrand(\''+esc(b.id)+'\')">Удалить</button></div></article>').join(''):'Брендов пока нет.')+'<h3 class="tag" style="margin-top:20px">ПОСЛЕДНИЕ ПРЕДЛОЖЕНИЯ</h3>'+(offers.length?offers.map(o=>'<article class="item"><div class="row"><span class="tag">'+esc(o.offer_type)+'</span><span class="muted">'+(o.is_active?'Опубликовано':'Черновик')+'</span></div><h3>'+esc(o.title)+'</h3><p>'+esc(o.brands?.name||o.merchant||'Без бренда')+' · '+esc(o.discount_label||'')+'</p>'+(o.image_url?'<img src="'+esc(o.image_url)+'" style="width:100%;max-height:140px;object-fit:cover;border-radius:12px;margin-top:8px">':'')+'<div class="offer-actions" style="gap:8px"><button class="delete-btn" type="button" onclick="editOffer(\''+esc(o.id)+'\')">Редактировать</button><button class="delete-btn" type="button" onclick="deleteOffer(\''+esc(o.id)+'\')">Удалить</button></div></article>').join(''):'<p class="muted">Предложений пока нет.</p>')}
 async function refresh(){render(await api())}
 
 function editOffer(id){
@@ -146,5 +147,37 @@ function cancelEdit(){
 
 async function deleteOffer(id){const yes=confirm('Удалить это предложение без возможности восстановления?');if(!yes)return;try{await api('POST',{action:'delete_offer',id});await refresh();alert('Предложение удалено.')}catch(e){alert('Не удалось удалить: '+e.message)}}
 (async()=>{try{if(!initData)throw new Error('Открой панель через Telegram Mini App, а не в обычном браузере.');await refresh();blocked.classList.add('hidden');app.classList.remove('hidden')}catch(e){blocked.textContent=e.message}})();
-document.getElementById('brandForm').addEventListener('submit',async e=>{e.preventDefault();const s=document.getElementById('brandStatus');s.textContent='Создаём бренд…';try{const logo=await readImage(document.getElementById('brandLogo').files[0]);await api('POST',{action:'brand',name:document.getElementById('brandName').value,description:document.getElementById('brandDescription').value,logo_data:logo,is_active:document.getElementById('brandActive').checked});e.target.reset();document.getElementById('logoPreview').style.display='none';s.textContent='Бренд создан!';await refresh()}catch(err){s.textContent='Ошибка: '+err.message}});
+function editBrand(id){
+ const b=brands.find(x=>x.id===id);if(!b){alert('Бренд не найден.');return}
+ editingBrandId=id;showTab('brand');document.getElementById('brandHeading').textContent='Редактировать бренд';
+ document.getElementById('brandEditBadge').classList.remove('hidden');document.getElementById('brandSubmit').textContent='Сохранить изменения';
+ document.getElementById('cancelBrandEdit').classList.remove('hidden');document.getElementById('clearLogoWrap').style.display=b.logo_url?'flex':'none';
+ document.getElementById('clearBrandLogo').checked=false;document.getElementById('brandName').value=b.name||'';
+ document.getElementById('brandDescription').value=b.description||'';document.getElementById('brandActive').checked=!!b.is_active;
+ document.getElementById('brandLogo').value='';const img=document.getElementById('logoPreview');
+ if(b.logo_url){img.src=b.logo_url;img.style.display='block'}else img.style.display='none';
+ document.getElementById('brandStatus').textContent='Старый логотип сохранится, если не загружать новый.';
+ document.getElementById('brandForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function cancelBrandEdit(){
+ editingBrandId=null;document.getElementById('brandForm').reset();document.getElementById('brandHeading').textContent='Добавить бренд';
+ document.getElementById('brandEditBadge').classList.add('hidden');document.getElementById('brandSubmit').textContent='Создать бренд';
+ document.getElementById('cancelBrandEdit').classList.add('hidden');document.getElementById('clearLogoWrap').style.display='none';
+ document.getElementById('logoPreview').style.display='none';document.getElementById('brandStatus').textContent='';
+}
+async function deleteBrand(id){
+ const b=brands.find(x=>x.id===id);if(!b)return;const count=offersCache.filter(o=>o.brand_id===id).length;
+ if(!confirm('Удалить бренд «'+b.name+'»? Акции ('+count+') останутся в приложении, но будут отвязаны от бренда.'))return;
+ try{await api('POST',{action:'delete_brand',id});if(editingBrandId===id)cancelBrandEdit();await refresh();alert('Бренд удалён. Предложения сохранены.')}
+ catch(e){alert('Не удалось удалить бренд: '+e.message)}
+}
+document.getElementById('brandForm').addEventListener('submit',async e=>{
+ e.preventDefault();const s=document.getElementById('brandStatus');s.textContent=editingBrandId?'Сохраняем изменения…':'Создаём бренд…';
+ try{const logo=await readImage(document.getElementById('brandLogo').files[0]);
+ const payload={name:document.getElementById('brandName').value,description:document.getElementById('brandDescription').value,logo_data:logo,is_active:document.getElementById('brandActive').checked};
+ if(editingBrandId){payload.action='update_brand';payload.id=editingBrandId;payload.clear_logo=document.getElementById('clearBrandLogo').checked;await api('POST',payload);cancelBrandEdit();s.textContent='Изменения сохранены!'}
+ else{payload.action='brand';await api('POST',payload);e.target.reset();document.getElementById('logoPreview').style.display='none';s.textContent='Бренд создан!'}
+ await refresh();
+ }catch(err){s.textContent='Ошибка: '+err.message}
+});
 document.getElementById('offerForm').addEventListener('submit',async e=>{e.preventDefault();const s=document.getElementById('formStatus');s.textContent=editingOfferId?'Сохраняем изменения…':'Сохраняем предложение…';try{const image=await readImage(document.getElementById('image').files[0]),imageUrl=document.getElementById('imageUrl').value.trim(),date=document.getElementById('expiry').value,payload={brand_id:document.getElementById('brand').value||null,offer_type:document.getElementById('type').value,title:document.getElementById('title').value,merchant:brands.find(b=>b.id===document.getElementById('brand').value)?.name||'',discount_label:document.getElementById('discount').value,description:document.getElementById('description').value,promo_code:document.getElementById('promo').value,offer_url:document.getElementById('url').value,image_data:image,image_url:imageUrl,expires_at:date?new Date(date+'T23:59:59').toISOString():null,is_active:document.getElementById('active').checked};if(editingOfferId){payload.action='update_offer';payload.id=editingOfferId;await api('POST',payload);cancelEdit();s.textContent='Изменения сохранены!'}else{await api('POST',payload);e.target.reset();document.getElementById('imagePreview').style.display='none';s.textContent='Предложение сохранено!'}await refresh();updateOfferPreview()}catch(err){s.textContent='Не удалось сохранить: '+err.message}});</script></body></html>
