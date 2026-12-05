@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0d0718">
+<meta name="theme-color" content="#071b19">
 <title>Сызрань Халява — выгода рядом</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -80,7 +80,7 @@ body:not(.access-granted) main.app,body:not(.access-granted) .nav{display:none!i
 
 </style>
 </head>
-<body>
+<body class="theme-christmas">
 <div class="subscription-gate" id="subscriptionGate">
   <div class="subscription-card">
     <div class="subscription-icon">♨</div>
@@ -133,9 +133,9 @@ body:not(.access-granted) main.app,body:not(.access-granted) .nav{display:none!i
 </div></div>
 <script>
 const tg=window.Telegram?.WebApp;
-if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#0d0718');tg.setBackgroundColor('#0d0718')}catch(e){}}
+if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#071b19');tg.setBackgroundColor('#071b19')}catch(e){}}
 const THEME_KEY='syzran_halava_theme';
-function currentTheme(){try{return localStorage.getItem(THEME_KEY)==='christmas'?'christmas':'classic'}catch(e){return 'classic'}}
+function currentTheme(){try{const saved=localStorage.getItem(THEME_KEY);return saved==='classic'?'classic':'christmas'}catch(e){return 'christmas'}}
 function setTheme(theme){const chosen=theme==='christmas'?'christmas':'classic';document.body.classList.toggle('theme-christmas',chosen==='christmas');try{localStorage.setItem(THEME_KEY,chosen)}catch(e){}document.getElementById('check-classic').textContent=chosen==='classic'?'✓':'';document.getElementById('check-christmas').textContent=chosen==='christmas'?'✓':'';if(tg){try{tg.setHeaderColor(chosen==='christmas'?'#071b19':'#0d0718');tg.setBackgroundColor(chosen==='christmas'?'#071b19':'#0d0718')}catch(e){}}closeThemePicker()}
 function openThemePicker(){document.getElementById('themePicker').classList.add('open')}
 function closeThemePicker(){document.getElementById('themePicker').classList.remove('open')}
