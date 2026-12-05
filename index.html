@@ -66,6 +66,26 @@ body.theme-christmas .detail-hero{border-color:#326b58;background:linear-gradien
 .snowflake{position:absolute;top:-12vh;left:var(--left);color:#fff;font-size:var(--size);opacity:var(--opacity);text-shadow:0 0 8px #fff9;animation:snow-fall var(--duration) linear var(--delay) infinite}
 @keyframes snow-fall{0%{transform:translate3d(0,-10vh,0) rotate(0)}50%{transform:translate3d(var(--drift),50vh,0) rotate(180deg)}100%{transform:translate3d(0,110vh,0) rotate(360deg)}}
 
+
+/* New Year welcome screen and festive access gate */
+.subscription-gate{background:radial-gradient(ellipse at 50% 0%,#1d765966,transparent 58%),radial-gradient(ellipse at 50% 100%,#b58a3540,transparent 55%),#071b19}
+.subscription-card{border-color:#d7b86b88;background:linear-gradient(150deg,#174538,#0d2924);box-shadow:0 20px 70px #0009,0 0 35px #d7b86b22}
+.subscription-icon{background:linear-gradient(145deg,#fff0bd,#d7a94e);color:#174333}
+.subscription-card h1{color:#fff0bd}.subscription-card p{color:#c3dfd1}
+.subscription-btn{background:linear-gradient(125deg,#fff0bd,#d7a94e);color:#174333}
+.subscription-btn.secondary{background:#e8c87918;border:1px solid #d7b86b88;color:#fff0bd}
+.subscription-status{color:#c3dfd1!important}
+.welcome-splash{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 15%,#23795c 0,transparent 55%),linear-gradient(155deg,#092820,#061713 75%);transition:opacity .55s ease,visibility .55s ease}
+.welcome-splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.welcome-inner{max-width:380px;animation:welcome-pop .8s cubic-bezier(.2,.8,.2,1) both}
+.welcome-emblem{font-size:76px;line-height:1.2;filter:drop-shadow(0 8px 24px #e8c87955);animation:welcome-glow 2s ease-in-out infinite alternate}
+.welcome-kicker{margin-top:16px;color:#e8c879;font-size:11px;font-weight:900;letter-spacing:3px}
+.welcome-title{margin:9px 0;color:#fff0bd;font-size:clamp(34px,9vw,48px);line-height:1.05;letter-spacing:-1.5px}
+.welcome-copy{margin:12px auto 0;color:#c3dfd1;font-size:14px;max-width:280px}
+.welcome-sparkles{margin-top:22px;color:#e8c879;letter-spacing:12px;font-size:18px}
+@keyframes welcome-pop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes welcome-glow{from{transform:scale(.97);filter:drop-shadow(0 4px 12px #e8c87933)}to{transform:scale(1.04);filter:drop-shadow(0 8px 26px #e8c87999)}}
+
 /* Subscription gate */
 body:not(.access-granted) main.app,body:not(.access-granted) .nav{display:none!important}
 .subscription-gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,#55217d88,transparent 55%),#0d0718}
@@ -81,6 +101,7 @@ body:not(.access-granted) main.app,body:not(.access-granted) .nav{display:none!i
 </style>
 </head>
 <body class="theme-christmas">
+<div class="welcome-splash" id="welcomeSplash" aria-label="Новогоднее приветствие"><div class="welcome-inner"><div class="welcome-emblem">🎄</div><div class="welcome-kicker">ПРАЗДНИЧНОЕ НАСТРОЕНИЕ</div><h1 class="welcome-title">Добро пожаловать!</h1><p class="welcome-copy">Пусть новый год принесёт больше приятных сюрпризов и выгодных находок ✨</p><div class="welcome-sparkles">✦ ❄ ✦</div></div></div>
 <div class="subscription-gate" id="subscriptionGate">
   <div class="subscription-card">
     <div class="subscription-icon">♨</div>
@@ -133,6 +154,7 @@ body:not(.access-granted) main.app,body:not(.access-granted) .nav{display:none!i
 </div></div>
 <script>
 const tg=window.Telegram?.WebApp;
+window.setTimeout(()=>document.getElementById('welcomeSplash')?.classList.add('hide'),2300);
 if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#071b19');tg.setBackgroundColor('#071b19')}catch(e){}}
 const THEME_KEY='syzran_halava_theme';
 function currentTheme(){try{const saved=localStorage.getItem(THEME_KEY);return saved==='classic'?'classic':'christmas'}catch(e){return 'christmas'}}
