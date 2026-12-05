@@ -65,9 +65,32 @@ body.theme-christmas .detail-hero{border-color:#326b58;background:linear-gradien
 #snowfall{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden;display:none}body.theme-christmas #snowfall{display:block}
 .snowflake{position:absolute;top:-12vh;left:var(--left);color:#fff;font-size:var(--size);opacity:var(--opacity);text-shadow:0 0 8px #fff9;animation:snow-fall var(--duration) linear var(--delay) infinite}
 @keyframes snow-fall{0%{transform:translate3d(0,-10vh,0) rotate(0)}50%{transform:translate3d(var(--drift),50vh,0) rotate(180deg)}100%{transform:translate3d(0,110vh,0) rotate(360deg)}}
+
+/* Subscription gate */
+body:not(.access-granted) main.app,body:not(.access-granted) .nav{display:none!important}
+.subscription-gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,#55217d88,transparent 55%),#0d0718}
+.subscription-gate[hidden]{display:none}
+.subscription-card{width:min(440px,100%);padding:28px 22px;text-align:center;border:1px solid #79539b;border-radius:26px;background:linear-gradient(145deg,#25183a,#171027);box-shadow:0 20px 70px #0009}
+.subscription-icon{width:76px;height:76px;margin:0 auto 17px;display:grid;place-items:center;border-radius:24px;background:linear-gradient(145deg,#ffe6a3,#e7ad45);font-size:35px;color:#2c1740}
+.subscription-card h1{font-size:25px;line-height:1.15;margin:0 0 10px;color:#fff4d8}
+.subscription-card p{color:#c8b9d8;font-size:14px;margin:0 0 19px}
+.subscription-btn{display:flex;justify-content:center;align-items:center;width:100%;min-height:49px;margin-top:10px;padding:12px 16px;border:0;border-radius:14px;background:linear-gradient(125deg,#ffe6a3,#e7ad45);color:#2c1740;font-weight:850;text-decoration:none}
+.subscription-btn.secondary{background:#a855f71c;border:1px solid #79539b;color:#ffe6a3}
+.subscription-status{min-height:20px;margin-top:14px!important;font-size:12px!important;color:#c9b8dd!important}
+
 </style>
 </head>
 <body>
+<div class="subscription-gate" id="subscriptionGate">
+  <div class="subscription-card">
+    <div class="subscription-icon">♨</div>
+    <h1>Доступ для подписчиков</h1>
+    <p>Чтобы пользоваться «Сызрань Халява», подпишись на наш Telegram-канал. После подписки нажми кнопку проверки.</p>
+    <a class="subscription-btn" href="https://t.me/syzran_halyava" onclick="if(tg){tg.openTelegramLink('https://t.me/syzran_halyava');return false}">Подписаться на канал</a>
+    <button class="subscription-btn secondary" id="checkSubscriptionButton" onclick="checkSubscription()">Я подписался — проверить</button>
+    <p class="subscription-status" id="subscriptionStatus">Проверяем доступ…</p>
+  </div>
+</div>
 <main class="app">
 <header><div class="logo">♨</div><div><div class="brand">СЫЗРАНЬ ХАЛЯВА</div><div class="subbrand">Город выгодных возможностей</div></div><div class="head-actions"><button class="iconbtn" onclick="openThemePicker()" aria-label="Выбрать оформление">🎨</button><button class="iconbtn" onclick="page('notifications')" aria-label="Уведомления">♧</button></div></header>
 <section id="home" class="page active">
@@ -138,6 +161,31 @@ function renderFavorites(){const ids=saved();showList('favoritesList',cityOffers
 function renderAll(){const list=filtered();showList('homeOffers',list.slice(0,6),'<b>Пока предложений нет</b>Новые акции скоро появятся. Загляни чуть позже.');document.getElementById('offerCount').textContent=offers.length?offers.length+' предложений':'Пока пусто';showList('dealsList',cityOffers().filter(o=>o.offer_type==='deal'),'<b>Акций пока нет</b>Загляни позже — новые предложения появятся здесь.');showList('promoList',cityOffers().filter(o=>o.offer_type==='promo_code'),'<b>Промокодов пока нет</b>Здесь будут актуальные купоны.');showList('cashbackList',cityOffers().filter(o=>o.offer_type==='cashback'),'<b>Предложения появятся здесь</b>Условия кэшбэка будут указаны в карточках.');renderFavorites()}
 async function loadOffers(){const status=document.getElementById('loadStatus');try{const headers={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY};const [or,br,cr,lr]=await Promise.all([fetch(SUPABASE_URL+'/rest/v1/offers?select=id,title,description,merchant,offer_type,discount_label,promo_code,offer_url,image_url,brand_id,brands(id,name,logo_url),expires_at,created_at&is_active=eq.true&order=created_at.desc',{headers}),fetch(SUPABASE_URL+'/rest/v1/brands?select=id,name,slug,logo_url,description&is_active=eq.true&order=sort_order.asc,name.asc',{headers}),fetch(SUPABASE_URL+'/rest/v1/cities?select=id,name,slug&is_active=eq.true&order=sort_order.asc',{headers}),fetch(SUPABASE_URL+'/rest/v1/offer_cities?select=offer_id,city_id',{headers})]);if(!or.ok||!br.ok||!cr.ok||!lr.ok)throw new Error('HTTP ошибка загрузки');offers=await or.json();brands=await br.json();cities=await cr.json();offerCityLinks=await lr.json();const cs=document.getElementById('citySelect');cs.innerHTML=cities.map(c=>'<option value="'+esc(c.slug)+'">'+esc(c.name)+'</option>').join('');if(!cities.some(c=>c.slug===selectedCity))selectedCity=cities[0]?.slug||'syzran';cs.value=selectedCity;updateCityDescription();renderAll();renderBrands();status.textContent=offers.length?'Обновлено только что':'Публикации появятся здесь после добавления администратором.'}catch(e){status.textContent='Не удалось загрузить предложения. Проверь подключение к интернету.';showList('homeOffers',[],'<b>Не получилось загрузить предложения</b>Попробуй открыть приложение ещё раз.');console.error('Supabase load error',e)}}
 createSnow();setTheme(currentTheme());
-loadOffers();
+const SUBSCRIPTION_CHECK_URL=SUPABASE_URL+'/functions/v1/check-channel-subscription';
+function subscriptionMessage(message){const el=document.getElementById('subscriptionStatus');if(el)el.textContent=message}
+async function checkSubscription(){
+  const button=document.getElementById('checkSubscriptionButton');
+  if(!tg||!tg.initData){subscriptionMessage('Открой приложение через Telegram, а не обычную ссылку в браузере.');return}
+  if(button){button.disabled=true;button.textContent='Проверяем…'}
+  subscriptionMessage('Проверяем подписку на канал…');
+  try{
+    const response=await fetch(SUBSCRIPTION_CHECK_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'x-telegram-init-data':tg.initData},body:'{}'});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(result.error||'Сервис проверки временно недоступен.');
+    if(result.subscribed){
+      document.body.classList.add('access-granted');
+      document.getElementById('subscriptionGate').hidden=true;
+      subscriptionMessage('Подписка подтверждена!');
+      loadOffers();
+      return;
+    }
+    subscriptionMessage('Подписка пока не найдена. Подпишись на канал и нажми проверку ещё раз.');
+  }catch(error){
+    subscriptionMessage(error.message||'Не удалось проверить подписку. Попробуй ещё раз.');
+  }finally{
+    if(button){button.disabled=false;button.textContent='Я подписался — проверить'}
+  }
+}
+checkSubscription();
 </script>
 </body></html>
